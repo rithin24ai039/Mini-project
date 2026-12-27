@@ -3,7 +3,7 @@ export const materials = ["Polyethylene terephthalate","High-density polyethylen
 export const state = {items:null,batches:null,progress:null,events:null,system:null,camera:null,errors:{},updated:null,period:localStorage.period||"7",operator:localStorage.operator||"",bin:localStorage.bin||""};
 
 export async function api(url, options={}) {
- const response=await fetch(url,{cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(45000),...options});
+ const response=await fetch("/api"+url,{cache:"no-store",headers:{Accept:"application/json"},signal:AbortSignal.timeout(45000),...options});
  const data=await response.json().catch(()=>null);
  if(!response.ok || data===null){
    const message=response.status===404?"Service unavailable on this server":typeof data?.detail==="string"?data.detail:"Request failed ("+response.status+")";
