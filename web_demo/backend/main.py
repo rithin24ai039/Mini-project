@@ -226,6 +226,16 @@ def decide(item_id: str, decision: Decision):
     return {"success": True}
 
 
+@app.get("/health")
+def health():
+    try:
+        with ledger.connect() as db:
+            db.execute("SELECT 1")
+        return {"status": "ok", "database": "connected", "model": "loaded"}
+    except Exception as error:
+        raise HTTPException(503, f"Health check failed: {error}") from error
+
+
 @app.get("/")
 def home():
     return {
