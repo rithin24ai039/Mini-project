@@ -1,0 +1,22 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
+<title>EPR MRF AI · Inspection & Traceability</title>
+<link rel="stylesheet" href="./css/layout.css">
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip navigation</a>
+<header id="header"></header>
+<button id="scrim" aria-label="Close navigation"></button>
+<div id="layout">
+<nav id="rail" aria-label="Workspace"></nav>
+<main id="main" tabindex="-1"><section class="card empty" role="status">Loading station data…<noscript>Please enable JavaScript to use this station.</noscript></section></main>
+</div>
+<aside hidden id="mini"><a href="#/monitoring">Live feed · Open monitoring ↗</a><img hidden id="feed" alt="Live camera with model predictions and track IDs"></aside>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="card-head"><h2 id="dialogTitle"></h2><button id="dialogClose" class="circle" aria-label="Close" data-act="close"></button></div><div id="modalNotice" role="status" hidden></div><div id="dialogBody"></div></dialog>
+<div role="status" hidden id="toast"></div>
+<script type="module" src="./js/app.js"></script>
+</body></html>

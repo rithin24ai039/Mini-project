@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Production batch | EPR MRF</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f3f3;color:#171717;margin:0 auto;max-width:990px;padding:28px 18px;font:15px/1.55 Inter,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body:before{content:"EPR MRF  /  TRACEABILITY";display:block;font-size:13px;letter-spacing:.1em;font-weight:700;margin:6px 0 24px;border-left:6px solid #F25623;padding-left:12px}
+#notice:empty{display:none}#notice{background:white;border-radius:14px;padding:12px 18px;border-left:5px solid #F25623}
+main{background:white;border-radius:24px;padding:22px}
+#label{background:#171717;border-radius:20px;color:white;display:flex;align-items:center;gap:26px;padding:24px}
+#label>div{min-width:0}#label strong{color:#dedede;font-size:13px;font-weight:500}
+#label img{width:190px;max-width:100%;border-radius:10px;image-rendering:pixelated}
+h1{font-size:clamp(19px,2.2vw,27px);letter-spacing:-.035em;line-height:1.3;margin:12px 0}
+h2{font-size:20px}a{color:#171717;font-weight:550;text-underline-offset:4px}
+p{color:#4D4D4D}#measurement{font-weight:600;color:#171717}
+#url{font-size:13px}#details,#measurement{padding:14px 18px;background:#f6f6f6;border-radius:14px}
+button,input{font:inherit;max-width:100%;border:1px solid #dedede;border-radius:12px;padding:10px 14px;margin:4px 0}
+button{font-weight:600;border:0;border-radius:25px;background:#171717;color:white;cursor:pointer;min-height:44px}
+button:disabled{opacity:.5;cursor:not-allowed}#print,#advance{background:#F25623;color:#171717}
+label{display:inline-grid;gap:4px;margin-right:9px;max-width:100%;font-size:14px}form{margin-top:14px}
+section,details{border-top:1px solid #dedede;padding:16px 0}summary{font-weight:600;cursor:pointer}
+li{margin-bottom:10px}ol{padding-left:24px}*:focus-visible{outline:3px solid #F25623;outline-offset:3px}
+@media(max-width:640px){body{padding:12px}main{padding:14px}#label{flex-direction:column;text-align:center;gap:12px;padding:18px}label,input{width:100%}#label img{width:200px}body:before{margin:8px 0 16px}}
+@media print{body{margin:0;padding:0;background:white}body:before,body>*:not(main),main>*:not(#label){display:none!important}#label{display:block;color:black;background:white;padding:0}#label strong{color:black}#label img{width:45mm}h1{font-size:12pt}}
+</style>
+</head>
+<body>
+<p id="notice" role="alert">Loading report…</p>
+<main hidden id="report">
+<div id="label">
+<img id="qr" alt="QR code linking to this batch report">
+<div><strong>EPR MRF · Production batch</strong><h1 id="key"></h1><div id="summary"></div><div id="bins"></div></div>
+</div>
+<p><a id="saveQR">Download QR image</a> · <a id="download">Download report (JSON)</a> · <button id="print" disabled>Print label</button></p>
+<p id="details"></p>
+<p id="measurement"></p>
+<p id="url"></p>
+<p>Scanning retrieves this record. Check the physical contents and material composition independently.</p>
+<section id="controls" hidden>
+<h2>Operator actions</h2>
+<label>Operator ID <input id="operator" maxlength="80"></label>
+<button hidden id="reissue">Update label for current server address</button>
+<form id="weight">
+<p>Enter the scale reading as net weight, or enter gross and tare together. Use kilograms, up to three decimal places.</p>
+<label>Net kg <input id="net" type="number" min="0.001" step="0.001"></label>
+<label>Gross kg <input id="gross" type="number" min="0.001" step="0.001"></label>
+<label>Tare kg <input id="tare" type="number" min="0" step="0.001"></label>
+<button>Record measurement</button>
+</form>
+<form id="status" hidden>
+<label>Storage location, seal or handover reference <input id="note" maxlength="200"></label>
+<button id="advance"></button>
+</form>
+</section>
+<details><summary>Associated inspections</summary><ol id="items"></ol></details>
+<details><summary>Measurement history</summary><ol id="weights"></ol></details>
+<details><summary>Audit history</summary><ol id="history"></ol></details>
+</main>
+<script src="/batch-report.js"></script>
+</body>
+</html>

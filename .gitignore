@@ -1,0 +1,108 @@
+
+# ==========================================
+# EPR MRF AI - Git Ignore
+# ==========================================
+
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Datasets and training outputs
+datasets/
+runs/
+wandb/
+mlruns/
+evaluation_reports/
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+
+# Local databases and database backups
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+*.sqlite3-shm
+*.sqlite3-wal
+
+# Keep SQL schema and migration files
+!*.sql
+
+# Generated uploads and inspection images
+uploads/
+temp/
+tmp/
+thumbnails/
+generated/
+qr_codes/
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Keep frontend static assets if stored in these folders
+!web_demo/frontend/**/*.jpg
+!web_demo/frontend/**/*.jpeg
+!web_demo/frontend/**/*.png
+!web_demo/frontend/**/*.webp
+
+# Logs
+*.log
+logs/
+
+# Browser profiles and caches
+.dashboard-browser/
+.cache/
+browser_data/
+
+# Node dependencies and build outputs
+node_modules/
+.next/
+dist/
+build/
+.vercel/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary archives and backups
+*.zip
+*.bak
+*.old
+*_backup.*
+*_before_*.py
+*.tmp
+
+# Specific old backup files
+web_demo/backend/main_before_bytetrack.py
+
+# Local Python package builds
+*.egg-info/
+.eggs/
+wheels/
