@@ -31,14 +31,32 @@ from fastapi.middleware.cors import CORSMiddleware
 # CONFIGURATION
 # --------------------------------------------------
 
-MODEL_PATH = Path(
-    r"C:\EPR_MRF_AI\datasets\Dataset-2\experiments\dataset2_yolo26n_obb_50\weights\best.pt"
-)
+MODEL_PATH = Path(os.getenv("MODEL_PATH", "/tmp/epr-model/best.pt"))
+
+def ensure_model():
+    if MODEL_PATH.is_file():
+        return
+    import requests
+    base = os.getenv("SUPABASE_URL", "").rstrip("/")
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    bucket = os.getenv("MODEL_BUCKET", "models")
+    object_path = os.getenv("MODEL_OBJECT", "best.pt")
+    if not base or not key:
+        raise RuntimeError("Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on Render.")
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    response = requests.get(
+        f"{base}/storage/v1/object/{bucket}/{object_path}",
+        headers={"Authorization": f"Bearer {key}", "apikey": key},
+        timeout=120,
+    )
+    response.raise_for_status()
+    MODEL_PATH.write_bytes(response.content)
+
 
 CONFIDENCE_THRESHOLD = 0.25
 REVIEW_THRESHOLD = 0.50
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
-CAMERA_URL = os.getenv("EPR_CAMERA_URL", "http://192.0.0.4:8080/shot.jpg")
+CAMERA_URL = os.getenv("EPR_CAMERA_URL", "")
 
 camera = None
 # --------------------------------------------------
@@ -74,8 +92,7 @@ app.add_middleware(
 # LOAD MODEL
 # --------------------------------------------------
 
-if not MODEL_PATH.exists():
-    raise FileNotFoundError(f"Model not found: {MODEL_PATH}")
+ensure_model()
 
 DEVICE = 0 if torch.cuda.is_available() else "cpu"
 
@@ -92,7 +109,7 @@ print("Available classes:", model.names)
 # HOME / HEALTH CHECK
 # --------------------------------------------------
 
-ledger = Ledger(Path(__file__).with_name("inspections.sqlite3"), model.names.values())
+ledger = Ledger(None, model.names.values())
 batch_api.install(app, ledger)
 model_lock = Lock()
 camera_lock = Lock()
@@ -300,7 +317,7 @@ def predict(file: UploadFile = File(...)):
         )
 
 
-app.mount('/app', StaticFiles(directory=r'C:\EPR_MRF_AI\web_demo\frontend', html=True), name='frontend')
+app.mount('/app', StaticFiles(directory=str(Path(__file__).resolve().parents[1] / "frontend"), html=True), name='frontend')
 # --------------------------------------------------
 # LIVE CAMERA
 # --------------------------------------------------
@@ -325,6 +342,8 @@ def camera_processor():
 def start_camera():
     global camera
     # Serialize starts, but allow Stop while waiting for the first frame.
+    if not CAMERA_URL:
+        raise HTTPException(503, "Hosted phone camera URL is not configured. Use browser camera upload or configure a reachable camera endpoint.")
     with start_lock:
         with camera_lock:
             if camera and not camera.done.is_set():
