@@ -72,7 +72,7 @@ class Connection:
         statement = sql.strip()
         if statement.upper().startswith("PRAGMA "):
             return Cursor(self._connection.execute("SELECT 1"))
-        statement = re.sub(r"^BEGIN\\s+IMMEDIATE$", "BEGIN", statement, flags=re.I)
+        statement = re.sub(r"^BEGIN\s+IMMEDIATE$", "BEGIN", statement, flags=re.I)
         statement = statement.replace("?", "%s")
         return Cursor(self._connection.execute(statement, params))
 
