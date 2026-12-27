@@ -86,7 +86,7 @@ def install(app, ledger):
         with ledger.connect() as db:
             return [dict(row) for row in db.execute("""SELECT id,category,created,item_count,status,
                     (SELECT net_g/1000.0 FROM batch_weights WHERE batch_id=b.id
-                    ORDER BY id DESC LIMIT 1) AS net_kg FROM batches b ORDER BY rowid DESC""")]
+                    ORDER BY id DESC LIMIT 1) AS net_kg FROM batches b ORDER BY created DESC,id DESC""")]
 
     @app.get("/batches/progress")
     def progress():
