@@ -1,9 +1,8 @@
-﻿"""SQLite production batches. All writes share the ledger's transaction."""
+"""PostgreSQL production batches. All writes share the ledger transaction."""
 import json
 import secrets
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 
 if __package__:
     from .qr_service import encode_report, base_url
@@ -24,8 +23,7 @@ def event(db, kind, operator, batch=None, item=None, **details):
 
 
 def initialize(db, categories):
-    # executescript starts BEGIN IMMEDIATE. The caller commits only after backfill.
-    db.executescript(Path(__file__).with_suffix(".sql").read_text(encoding="utf-8-sig"))
+    # Schema and integrity triggers are provisioned by the Supabase migration.
     for category in categories:
         assemble(db, category)
 
@@ -40,7 +38,6 @@ def assemble(db, category):
         day = datetime.fromisoformat(created).astimezone(IST).strftime("%Y%m%d")
         seq = db.execute("""SELECT COALESCE(MAX(seq),0)+1 FROM batches
             WHERE category=? AND local_day=?""", (category, day)).fetchone()[0]
-        # Random suffix makes report URLs difficult to enumerate on a shared LAN.
         key = f"{category}-{day}-{seq:03d}-{secrets.token_hex(10)}"
         operator = rows[-1]["sorter"] or "system"
         db.executemany("INSERT INTO batch_items(item_id,batch_id,slot) VALUES(?,?,?)",
