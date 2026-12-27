@@ -1,16 +1,15 @@
-﻿"""Single-station inspection history and short-lived camera tracks."""
+"""Single-station inspection history and short-lived camera tracks."""
 import json
-import sqlite3
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
-
 
 if __package__:
     from . import batches
+    from .database import connect as postgres_connect
 else:
     import batches
+    from database import connect as postgres_connect
 
 
 def now():
@@ -19,23 +18,14 @@ def now():
 
 class Ledger:
     def __init__(self, path, categories):
-        self.path = Path(path)
+        self.path = path
         self.categories = tuple(categories)
         with self.connect() as db:
-            db.execute("""CREATE TABLE IF NOT EXISTS items (
-                id TEXT PRIMARY KEY, source TEXT NOT NULL, batch TEXT NOT NULL,
-                number INTEGER NOT NULL, category TEXT NOT NULL, confidence REAL NOT NULL,
-                polygon TEXT NOT NULL, captured TEXT NOT NULL, thumbnail BLOB NOT NULL,
-                verified TEXT, reviewer TEXT, reviewed TEXT, sorter TEXT, segregated TEXT,
-                UNIQUE(batch, number), CHECK(segregated IS NULL OR verified IS NOT NULL)
-            )""")
             batches.initialize(db, self.categories)
 
     @contextmanager
     def connect(self):
-        with closing(sqlite3.connect(self.path, timeout=10)) as db, db:
-            db.row_factory = sqlite3.Row
-            db.execute("PRAGMA foreign_keys=ON")
+        with postgres_connect() as db:
             yield db
 
     def record(self, source, batch, items):
@@ -109,7 +99,7 @@ class Ledger:
                 captured, verified, reviewer, reviewed, sorter, segregated,
                 (SELECT bin_id FROM item_bins WHERE item_id=items.id) AS bin_id,
                 (SELECT batch_id FROM batch_items WHERE item_id=items.id) AS production_batch FROM items
-                WHERE (? IS NULL OR batch=?) ORDER BY rowid DESC LIMIT 21 OFFSET ?""",
+                WHERE (? IS NULL OR batch=?) ORDER BY captured DESC,id DESC LIMIT 21 OFFSET ?""",
                 (batch, batch, offset)).fetchall()
             return dict(counts=counts, items=[dict(row) for row in rows[:20]], more=len(rows)>20)
 
